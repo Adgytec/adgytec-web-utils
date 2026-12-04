@@ -76,7 +76,7 @@ type FormValidateResult<T> =
 /**
  * Function signature for extracting, parsing, and validating HTMLFormElement data.
  */
-export type ValidateAndGetFormValues = <T extends z.ZodTypeAny>(
+export type ValidateAndGetFormValues = <T extends z.ZodType>(
     formElement: HTMLFormElement,
     schema: T
 ) => FormValidateResult<z.infer<T>>;

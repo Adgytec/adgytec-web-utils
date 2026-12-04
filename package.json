@@ -24,7 +24,7 @@
         "lint:fix": "biome check --write .",
         "format": "biome format --write .",
         "dev": "vite",
-        "typecheck": "tsc -b",
+        "typecheck": "tsc -b tsconfig.json tests/tsconfig.json",
         "build": "npm run generate:index && npm run lint && npm run typecheck && vite build",
         "preview": "vite preview",
         "release": "npm run build && npm publish --public",
@@ -36,18 +36,18 @@
         "zod": ">=4.3.6"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.5.15",
-        "@types/node": "^26.6.3",
+        "@biomejs/biome": "^2.6.10",
+        "@types/node": "^26.6.11",
         "@typescript/typescript6": "^6.0.2",
-        "glob": "^13.0.6",
+        "glob": "^15.0.0",
         "http-constants-ts": "^1.0.8",
         "sonda": "^0.14.0",
         "tsx": "^4.23.15",
         "typescript": "~7.0.2",
-        "unplugin-dts": "^1.1.1",
-        "vite": "^8.3.1",
-        "vite-plugin-dts": "^5.1.1",
-        "zod": "^4.6.5"
+        "unplugin-dts": "^1.1.2",
+        "vite": "^8.4.1",
+        "vite-plugin-dts": "^5.1.2",
+        "zod": "^4.6.7"
     },
     "author": {
         "name": "Adgytec",

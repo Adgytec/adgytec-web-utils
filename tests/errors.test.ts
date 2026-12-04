@@ -56,6 +56,9 @@ test("parseError returns parsed application errors or unexpected errors", () => 
     const parsedInvalidError = parseError(invalidApplicationError);
 
     assert.equal(parsedInvalidError.code, miscCodes.zodError);
+    if (parsedInvalidError.code !== miscCodes.zodError) {
+        assert.fail("Expected zodError");
+    }
     assert.equal(parsedInvalidError.error instanceof z.ZodError, true);
 
     assert.deepEqual(parseError(new Error("boom")), {

@@ -15,7 +15,7 @@ import { parseSuccessReponse } from "./successReponse";
  */
 export function decodeAPIResponse<T>(
     res: Response,
-    schema: z.ZodSchema<T>
+    schema: z.ZodType<T>
 ): Promise<T>;
 
 /**
@@ -29,7 +29,7 @@ export function decodeAPIResponse(res: Response): Promise<null>;
 
 export async function decodeAPIResponse<T>(
     res: Response,
-    schema?: z.ZodSchema<T>
+    schema?: z.ZodType<T>
 ): Promise<T | null> {
     // no need to handle response body
     // caller expects no response

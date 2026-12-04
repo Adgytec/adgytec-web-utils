@@ -12,7 +12,7 @@ import { ApplicationError } from "../errors";
  */
 export function parseSuccessReponse<T>(
     payload: unknown,
-    schema: z.ZodSchema<T>
+    schema: z.ZodType<T>
 ): T {
     if (!payload) {
         throw new ApplicationError(miscCodes.invalidResponseShape, {

@@ -36,7 +36,7 @@ The helper utilizes TypeScript function overloading to provide correct return ty
 // Signature 1: When schema is provided, returns Promise of verified data type T
 export function decodeAPIResponse<T>(
   res: Response,
-  schema: z.ZodSchema<T>
+  schema: z.ZodType<T>
 ): Promise<T>;
 
 // Signature 2: When no schema is provided, returns Promise resolving to null

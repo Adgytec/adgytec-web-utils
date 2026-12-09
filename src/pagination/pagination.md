@@ -10,14 +10,14 @@ These models and schemas provide a standard, type-safe contract for building, va
 
 ## Schemas & Types Overview
 
-| Schema | Type | Description |
-| --- | --- | --- |
-| `PageSearchSchema` | `PageSearch` | Search parameters applied to a query (`key` and `value`). |
-| `PageSourceCursorSchema` | `PageSourceCursor` | Origin cursor token (`value`) and navigation `direction`. |
-| `PageSourceSchema` | `PageSource` | Source query parameters that generated the page (cursor, order, search, limit, filters). |
-| `PageInfoSchema` | `PageInfo` | Pagination state, next-page indicator, cursor pointer, and source query metadata. |
-| `PageItemWithCursorSchema(itemSchema)` | `PageItemWithCursor<T>` | Individual item paired with its cursor token. |
-| `PageSchema(itemSchema)` | `Page<T>` | Root paginated response containing `pageInfo` and the `page` items array. |
+| Schema                                 | Type                    | Description                                                                              |
+| -------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
+| `PageSearchSchema`                     | `PageSearch`            | Search parameters applied to a query (`key` and `value`).                                |
+| `PageSourceCursorSchema`               | `PageSourceCursor`      | Origin cursor token (`value`) and navigation `direction`.                                |
+| `PageSourceSchema`                     | `PageSource`            | Source query parameters that generated the page (cursor, order, search, limit, filters). |
+| `PageInfoSchema`                       | `PageInfo`              | Pagination state, next-page indicator, cursor pointer, and source query metadata.        |
+| `PageItemWithCursorSchema(itemSchema)` | `PageItemWithCursor<T>` | Individual item paired with its cursor token.                                            |
+| `PageSchema(itemSchema)`               | `Page<T>`               | Root paginated response containing `pageInfo` and the `page` items array.                |
 
 ---
 
@@ -29,8 +29,8 @@ Validates search parameters applied to a paginated query.
 
 ```ts
 export const PageSearchSchema = z.object({
-  key: z.string(),
-  value: z.string(),
+    key: z.string(),
+    value: z.string(),
 });
 
 export type PageSearch = z.infer<typeof PageSearchSchema>;
@@ -49,8 +49,8 @@ Represents the cursor parameter and navigation direction from which the current 
 
 ```ts
 export const PageSourceCursorSchema = z.object({
-  value: z.string(),
-  direction: z.string(),
+    value: z.string(),
+    direction: z.string(),
 });
 
 export type PageSourceCursor = z.infer<typeof PageSourceCursorSchema>;
@@ -69,11 +69,11 @@ Encapsulates the complete set of query parameters that produced the current page
 
 ```ts
 export const PageSourceSchema = z.object({
-  cursor: PageSourceCursorSchema.nullable(),
-  order: z.string(),
-  search: PageSearchSchema.nullable(),
-  limit: z.number().int(),
-  filters: z.record(z.string(), z.string()).nullable(),
+    cursor: PageSourceCursorSchema.nullable(),
+    order: z.string(),
+    search: PageSearchSchema.nullable(),
+    limit: z.number().int(),
+    filters: z.record(z.string(), z.string()).nullable(),
 });
 
 export type PageSource = z.infer<typeof PageSourceSchema>;
@@ -95,9 +95,9 @@ Contains metadata about the current page, next-page availability, cursor navigat
 
 ```ts
 export const PageInfoSchema = z.object({
-  hasNextPage: z.boolean(),
-  cursor: z.string().nullable(),
-  source: PageSourceSchema,
+    hasNextPage: z.boolean(),
+    cursor: z.string().nullable(),
+    source: PageSourceSchema,
 });
 
 export type PageInfo = z.infer<typeof PageInfoSchema>;
@@ -117,14 +117,14 @@ A wrapper for an individual item accompanied by its granular cursor token, allow
 
 ```ts
 export const PageItemWithCursorSchema = <T extends z.ZodType>(itemSchema: T) =>
-  z.object({
-    cursor: z.string(),
-    item: itemSchema,
-  });
+    z.object({
+        cursor: z.string(),
+        item: itemSchema,
+    });
 
 export type PageItemWithCursor<T extends z.ZodType> = {
-  cursor: string;
-  item: z.output<T>;
+    cursor: string;
+    item: z.output<T>;
 };
 ```
 
@@ -141,14 +141,14 @@ The standard root response schema factory and TypeScript model for a paginated l
 
 ```ts
 export const PageSchema = <T extends z.ZodType>(itemSchema: T) =>
-  z.object({
-    pageInfo: PageInfoSchema,
-    page: z.array(PageItemWithCursorSchema(itemSchema)),
-  });
+    z.object({
+        pageInfo: PageInfoSchema,
+        page: z.array(PageItemWithCursorSchema(itemSchema)),
+    });
 
 export type Page<T extends z.ZodType> = {
-  pageInfo: PageInfo;
-  page: PageItemWithCursor<T>[];
+    pageInfo: PageInfo;
+    page: PageItemWithCursor<T>[];
 };
 ```
 
@@ -182,22 +182,24 @@ import { z } from "zod";
 
 // Define schema for individual items
 const ProductSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  price: z.number(),
+    id: z.string(),
+    title: z.string(),
+    price: z.number(),
 });
 
 type ProductPage = Page<typeof ProductSchema>;
 
-async function fetchProducts(cursor: string | null = null): Promise<ProductPage> {
-  const url = new URL("/api/products", window.location.origin);
-  if (cursor) {
-    url.searchParams.set("cursor", cursor);
-  }
-  url.searchParams.set("limit", "20");
+async function fetchProducts(
+    cursor: string | null = null
+): Promise<ProductPage> {
+    const url = new URL("/api/products", window.location.origin);
+    if (cursor) {
+        url.searchParams.set("cursor", cursor);
+    }
+    url.searchParams.set("limit", "20");
 
-  const res = await fetch(url.toString());
-  return decodeAPIResponse(res, PageSchema(ProductSchema));
+    const res = await fetch(url.toString());
+    return decodeAPIResponse(res, PageSchema(ProductSchema));
 }
 ```
 
@@ -205,21 +207,23 @@ async function fetchProducts(cursor: string | null = null): Promise<ProductPage>
 
 ```ts
 async function loadAllProducts() {
-  let nextCursor: string | null = null;
-  let hasMore = true;
+    let nextCursor: string | null = null;
+    let hasMore = true;
 
-  while (hasMore) {
-    const pageData = await fetchProducts(nextCursor);
+    while (hasMore) {
+        const pageData = await fetchProducts(nextCursor);
 
-    // Iterate through items
-    for (const { cursor, item } of pageData.page) {
-      console.log(`Product: ${item.title} ($${item.price}) [cursor: ${cursor}]`);
+        // Iterate through items
+        for (const { cursor, item } of pageData.page) {
+            console.log(
+                `Product: ${item.title} ($${item.price}) [cursor: ${cursor}]`
+            );
+        }
+
+        // Advance pagination state
+        hasMore = pageData.pageInfo.hasNextPage;
+        nextCursor = pageData.pageInfo.cursor;
     }
-
-    // Advance pagination state
-    hasMore = pageData.pageInfo.hasNextPage;
-    nextCursor = pageData.pageInfo.cursor;
-  }
 }
 ```
 
@@ -230,34 +234,34 @@ import { PageSchema } from "adgytec-web-utils";
 import { z } from "zod";
 
 const UserSchema = z.object({
-  id: z.string(),
-  name: z.string(),
+    id: z.string(),
+    name: z.string(),
 });
 
 const rawResponse = {
-  pageInfo: {
-    hasNextPage: true,
-    cursor: "cursor_xyz789",
-    source: {
-      cursor: null,
-      order: "asc",
-      search: { key: "name", value: "alice" },
-      limit: 10,
-      filters: { role: "admin" },
+    pageInfo: {
+        hasNextPage: true,
+        cursor: "cursor_xyz789",
+        source: {
+            cursor: null,
+            order: "asc",
+            search: { key: "name", value: "alice" },
+            limit: 10,
+            filters: { role: "admin" },
+        },
     },
-  },
-  page: [
-    {
-      cursor: "cursor_abc123",
-      item: { id: "u-1", name: "Alice" },
-    },
-  ],
+    page: [
+        {
+            cursor: "cursor_abc123",
+            item: { id: "u-1", name: "Alice" },
+        },
+    ],
 };
 
 const result = PageSchema(UserSchema).safeParse(rawResponse);
 if (result.success) {
-  console.log("Parsed page:", result.data);
+    console.log("Parsed page:", result.data);
 } else {
-  console.error("Validation failed:", result.error);
+    console.error("Validation failed:", result.error);
 }
 ```

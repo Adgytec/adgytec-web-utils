@@ -17,14 +17,14 @@ Decodes a native HTTP `Response` object returned by `fetch`.
 3. **Content-Type Validation**: If a body is present, the helper verifies that the header `Content-Type` matches `application/json`. If it does not, it throws `invalid-response-shape`.
 4. **JSON Parser Check**: Parse the raw body as JSON. If parsing fails, it throws `malformed-json-from-server`.
 5. **Success Payload Validation**:
-   - If the response status is `ok` and a Zod `schema` is provided, it validates the JSON payload.
-   - If validation succeeds, it returns the parsed object typed to `T`.
-   - If validation fails, it throws an `ApplicationError` with code `invalid-response-shape` containing details about the Zod schema failure.
+    - If the response status is `ok` and a Zod `schema` is provided, it validates the JSON payload.
+    - If validation succeeds, it returns the parsed object typed to `T`.
+    - If validation fails, it throws an `ApplicationError` with code `invalid-response-shape` containing details about the Zod schema failure.
 6. **Error Payload Validation**:
-   - If the response status is NOT `ok`, it attempts to decode the JSON error payload.
-   - If the payload contains a `{ code }` field, it throws an `ApplicationError(code, payload)`.
-   - If it does not contain a code and the status is >= 500, it throws `internal-server-error`.
-   - Otherwise, it throws `unknown-server-error`.
+    - If the response status is NOT `ok`, it attempts to decode the JSON error payload.
+    - If the payload contains a `{ code }` field, it throws an `ApplicationError(code, payload)`.
+    - If it does not contain a code and the status is >= 500, it throws `internal-server-error`.
+    - Otherwise, it throws `unknown-server-error`.
 
 ---
 
@@ -35,14 +35,12 @@ The helper utilizes TypeScript function overloading to provide correct return ty
 ```ts
 // Signature 1: When schema is provided, returns Promise of verified data type T
 export function decodeAPIResponse<T>(
-  res: Response,
-  schema: z.ZodType<T>
+    res: Response,
+    schema: z.ZodType<T>
 ): Promise<T>;
 
 // Signature 2: When no schema is provided, returns Promise resolving to null
-export function decodeAPIResponse(
-  res: Response
-): Promise<null>;
+export function decodeAPIResponse(res: Response): Promise<null>;
 ```
 
 ---
@@ -57,28 +55,28 @@ import z from "zod";
 
 // Define the expected response shape
 const userProfileSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
-  displayName: z.string(),
-  createdAt: z.coerce.date(),
+    id: z.string().uuid(),
+    email: z.string().email(),
+    displayName: z.string(),
+    createdAt: z.coerce.date(),
 });
 
 type UserProfile = z.infer<typeof userProfileSchema>;
 
 async function fetchUserProfile(userId: string): Promise<UserProfile | null> {
-  try {
-    const response = await fetch(`/api/users/${userId}`);
-    
-    // Decodes response and verifies it matches the schema shape
-    const profile = await decodeAPIResponse(response, userProfileSchema);
-    
-    console.log("Successfully loaded user:", profile.displayName);
-    return profile;
-  } catch (error) {
-    // If response was not ok, or schema failed, decodeAPIResponse throws ApplicationError
-    console.error("Failed to decode user profile:", error.code);
-    return null;
-  }
+    try {
+        const response = await fetch(`/api/users/${userId}`);
+
+        // Decodes response and verifies it matches the schema shape
+        const profile = await decodeAPIResponse(response, userProfileSchema);
+
+        console.log("Successfully loaded user:", profile.displayName);
+        return profile;
+    } catch (error) {
+        // If response was not ok, or schema failed, decodeAPIResponse throws ApplicationError
+        console.error("Failed to decode user profile:", error.code);
+        return null;
+    }
 }
 ```
 
@@ -90,18 +88,17 @@ For requests like `DELETE` or `PUT` that return empty success statuses (like `20
 import { decodeAPIResponse } from "adgytec-web-utils";
 
 async function deleteUser(userId: string): Promise<boolean> {
-  try {
-    const response = await fetch(`/api/users/${userId}`, {
-      method: "DELETE",
-    });
+    try {
+        const response = await fetch(`/api/users/${userId}`, {
+            method: "DELETE",
+        });
 
-    // Resolves to null if response.ok is true
-    await decodeAPIResponse(response);
-    return true;
-  } catch (error) {
-    console.error("Deletion failed:", error.code);
-    return false;
-  }
+        // Resolves to null if response.ok is true
+        await decodeAPIResponse(response);
+        return true;
+    } catch (error) {
+        console.error("Deletion failed:", error.code);
+        return false;
+    }
 }
 ```
-

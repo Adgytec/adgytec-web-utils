@@ -10,13 +10,13 @@ These schemas establish a standard contract between the client application and b
 
 ## Schemas & Types Overview
 
-| Schema / Class | Type | Description |
-| --- | --- | --- |
-| `SingleUploadDetailsSchema` | `SingleUploadDetails` | Destination bucket, path, region, and credentials for a single media upload target. |
-| `UploadObjectSchema` | `UploadObject` | Individual media item identified by UUID with target bucket and path. |
-| `UploadGroupSchema` | `UploadGroup` | Batch of upload objects sharing common regional configuration and scoped credentials. |
-| `UploadDetailsSchema` | `UploadDetails` | Complete batch upload specification containing one or more upload groups. |
-| `MediaTooLargeError` | Class (`ApplicationError`) | Error thrown when a media file exceeds the maximum allowed file size. |
+| Schema / Class              | Type                       | Description                                                                           |
+| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `SingleUploadDetailsSchema` | `SingleUploadDetails`      | Destination bucket, path, region, and credentials for a single media upload target.   |
+| `UploadObjectSchema`        | `UploadObject`             | Individual media item identified by UUID with target bucket and path.                 |
+| `UploadGroupSchema`         | `UploadGroup`              | Batch of upload objects sharing common regional configuration and scoped credentials. |
+| `UploadDetailsSchema`       | `UploadDetails`            | Complete batch upload specification containing one or more upload groups.             |
+| `MediaTooLargeError`        | Class (`ApplicationError`) | Error thrown when a media file exceeds the maximum allowed file size.                 |
 
 ---
 
@@ -48,10 +48,10 @@ Validates destination parameters and credentials for a single media upload targe
 
 ```ts
 export const SingleUploadDetailsSchema = z.object({
-  region: z.string(),
-  credentials: CredentialsSchema.nullable(),
-  bucket: z.string(),
-  path: z.string(),
+    region: z.string(),
+    credentials: CredentialsSchema.nullable(),
+    bucket: z.string(),
+    path: z.string(),
 });
 
 export type SingleUploadDetails = z.infer<typeof SingleUploadDetailsSchema>;
@@ -72,9 +72,9 @@ Validates an individual media item to be uploaded within an upload group.
 
 ```ts
 export const UploadObjectSchema = z.object({
-  id: z.uuid(),
-  bucket: z.string(),
-  path: z.string(),
+    id: z.uuid(),
+    bucket: z.string(),
+    path: z.string(),
 });
 
 export type UploadObject = z.infer<typeof UploadObjectSchema>;
@@ -94,10 +94,10 @@ Validates a group of upload objects that share common regional configuration and
 
 ```ts
 export const UploadGroupSchema = z.object({
-  numObjects: z.int(),
-  region: z.string(),
-  credentials: CredentialsSchema.nullable(),
-  objects: z.array(UploadObjectSchema),
+    numObjects: z.int(),
+    region: z.string(),
+    credentials: CredentialsSchema.nullable(),
+    objects: z.array(UploadObjectSchema),
 });
 
 export type UploadGroup = z.infer<typeof UploadGroupSchema>;
@@ -118,7 +118,7 @@ Validates the complete batch upload details containing one or more upload groups
 
 ```ts
 export const UploadDetailsSchema = z.object({
-  groups: z.array(UploadGroupSchema),
+    groups: z.array(UploadGroupSchema),
 });
 
 export type UploadDetails = z.infer<typeof UploadDetailsSchema>;
@@ -140,9 +140,9 @@ An `ApplicationError` subclass thrown when a client-side file selection exceeds 
 import { MediaTooLargeError } from "adgytec-web-utils";
 
 function validateFileSize(file: File, maxSupportedSize: number) {
-  if (file.size > maxSupportedSize) {
-    throw new MediaTooLargeError(file, maxSupportedSize);
-  }
+    if (file.size > maxSupportedSize) {
+        throw new MediaTooLargeError(file, maxSupportedSize);
+    }
 }
 ```
 
@@ -159,39 +159,45 @@ function validateFileSize(file: File, maxSupportedSize: number) {
 import { SingleUploadDetailsSchema } from "adgytec-web-utils";
 
 const rawSingleUpload = {
-  region: "ap-south-1",
-  credentials: {
-    accessKeyID: "AKIAIOSFODNN7EXAMPLE",
-    expiration: "2026-10-01T16:00:00.000Z",
-    secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
-    sessionToken: null,
-  },
-  bucket: "user-media-production",
-  path: "avatars/0198a0e9-903c-7d4f-8246-317022e6523b.png",
+    region: "ap-south-1",
+    credentials: {
+        accessKeyID: "AKIAIOSFODNN7EXAMPLE",
+        expiration: "2026-10-01T16:00:00.000Z",
+        secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        sessionToken: null,
+    },
+    bucket: "user-media-production",
+    path: "avatars/0198a0e9-903c-7d4f-8246-317022e6523b.png",
 };
 
 const result = SingleUploadDetailsSchema.safeParse(rawSingleUpload);
 
 if (result.success) {
-  console.log("Validated single upload target:", result.data);
+    console.log("Validated single upload target:", result.data);
 } else {
-  console.error("Single upload validation failed:", result.error);
+    console.error("Single upload validation failed:", result.error);
 }
 ```
 
 ### 2. Fetching and Decoding Batch Upload Details
 
 ```ts
-import { decodeAPIResponse, UploadDetailsSchema, type UploadDetails } from "adgytec-web-utils";
+import {
+    decodeAPIResponse,
+    UploadDetailsSchema,
+    type UploadDetails,
+} from "adgytec-web-utils";
 
-async function requestUploadTokens(fileMetadata: { name: string; size: number }[]): Promise<UploadDetails> {
-  const response = await fetch("/api/media/upload-intent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ files: fileMetadata }),
-  });
+async function requestUploadTokens(
+    fileMetadata: { name: string; size: number }[]
+): Promise<UploadDetails> {
+    const response = await fetch("/api/media/upload-intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ files: fileMetadata }),
+    });
 
-  return decodeAPIResponse(response, UploadDetailsSchema);
+    return decodeAPIResponse(response, UploadDetailsSchema);
 }
 ```
 
@@ -201,23 +207,27 @@ async function requestUploadTokens(fileMetadata: { name: string; size: number }[
 import type { UploadDetails } from "adgytec-web-utils";
 
 async function executeBatchUpload(
-  details: UploadDetails,
-  fileMap: Map<string, File>
+    details: UploadDetails,
+    fileMap: Map<string, File>
 ) {
-  for (const group of details.groups) {
-    console.log(`Processing group for region ${group.region} with ${group.numObjects} objects`);
+    for (const group of details.groups) {
+        console.log(
+            `Processing group for region ${group.region} with ${group.numObjects} objects`
+        );
 
-    // Iterate through objects in the group
-    for (const obj of group.objects) {
-      const file = fileMap.get(obj.id);
-      if (!file) {
-        console.warn(`File with id ${obj.id} not found in map`);
-        continue;
-      }
+        // Iterate through objects in the group
+        for (const obj of group.objects) {
+            const file = fileMap.get(obj.id);
+            if (!file) {
+                console.warn(`File with id ${obj.id} not found in map`);
+                continue;
+            }
 
-      console.log(`Uploading file ${obj.id} to bucket ${obj.bucket} at ${obj.path}`);
-      // Perform upload using group.credentials, obj.bucket, and obj.path
+            console.log(
+                `Uploading file ${obj.id} to bucket ${obj.bucket} at ${obj.path}`
+            );
+            // Perform upload using group.credentials, obj.bucket, and obj.path
+        }
     }
-  }
 }
 ```

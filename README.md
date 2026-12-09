@@ -11,16 +11,16 @@
 
 Explore the detailed documentation and code references for each subsystem:
 
-| Module | Purpose | Documentation Link |
-| --- | --- | --- |
-| **Credentials** | Temporary cloud and object storage credential validation schemas. | [credentials.md](src/credentials/credentials.md) |
-| **Error Codes** | Standardized, domain-grouped error strings for wire format. | [errorCodes.md](src/errorCodes/errorCodes.md) |
-| **Error Schemas** | Zod validation schemas for all server responses and form fields. | [errorSchema.md](src/errorSchema/errorSchema.md) |
-| **Errors** | Structured `ApplicationError` classes and parsing pipelines. | [errors.md](src/errors/errors.md) |
-| **Forms** | Dotted-key nested form extraction and automatic validation. | [forms.md](src/forms/forms.md) |
-| **Media** | Zod schemas and error models for direct cloud media uploads and regional groups. | [media.md](src/media/media.md) |
-| **Pagination** | Models and types for cursor-based pagination. | [pagination.md](src/pagination/pagination.md) |
-| **API Response** | Native `fetch` response decoders, validators, and error catchers. | [response.md](src/response/response.md) |
+| Module            | Purpose                                                                          | Documentation Link                               |
+| ----------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **Credentials**   | Temporary cloud and object storage credential validation schemas.                | [credentials.md](src/credentials/credentials.md) |
+| **Error Codes**   | Standardized, domain-grouped error strings for wire format.                      | [errorCodes.md](src/errorCodes/errorCodes.md)    |
+| **Error Schemas** | Zod validation schemas for all server responses and form fields.                 | [errorSchema.md](src/errorSchema/errorSchema.md) |
+| **Errors**        | Structured `ApplicationError` classes and parsing pipelines.                     | [errors.md](src/errors/errors.md)                |
+| **Forms**         | Dotted-key nested form extraction and automatic validation.                      | [forms.md](src/forms/forms.md)                   |
+| **Media**         | Zod schemas and error models for direct cloud media uploads and regional groups. | [media.md](src/media/media.md)                   |
+| **Pagination**    | Models and types for cursor-based pagination.                                    | [pagination.md](src/pagination/pagination.md)    |
+| **API Response**  | Native `fetch` response decoders, validators, and error catchers.                | [response.md](src/response/response.md)          |
 
 ---
 
@@ -49,20 +49,19 @@ import z from "zod";
 
 // 1. Define expectations
 const UserSchema = z.object({
-  id: z.string().uuid(),
-  username: z.string(),
+    id: z.string().uuid(),
+    username: z.string(),
 });
 
 // 2. Fetch and Decode safely
 async function loadUserData(userId: string) {
-  try {
-    const res = await fetch(`/api/users/${userId}`);
-    const user = await decodeAPIResponse(res, UserSchema);
-    console.log("Welcome,", user.username);
-  } catch (err) {
-    const details = parseError(err);
-    console.error(`Error Code: ${details.code}`);
-  }
+    try {
+        const res = await fetch(`/api/users/${userId}`);
+        const user = await decodeAPIResponse(res, UserSchema);
+        console.log("Welcome,", user.username);
+    } catch (err) {
+        const details = parseError(err);
+        console.error(`Error Code: ${details.code}`);
+    }
 }
 ```
-

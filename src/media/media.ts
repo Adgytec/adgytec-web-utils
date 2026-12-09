@@ -1,58 +1,46 @@
 import { z } from "zod";
-import { CredentialsSchema } from "../credentials";
 
 /**
- * Schema validating destination parameters and credentials for a single media upload target.
+ * Schema validating CDN URLs for the available image size variants.
  */
-export const SingleUploadDetailsSchema = z.object({
-    region: z.string(),
-    credentials: CredentialsSchema.nullable(),
-    bucket: z.string(),
-    path: z.string(),
+export const MediaImageSchema = z.object({
+    extraSmall: z.url(),
+    small: z.url(),
+    medium: z.url(),
+    large: z.url(),
+    extraLarge: z.url(),
 });
 
 /**
- * Describes destination parameters and credentials for a single media upload target.
+ * Contains the CDN URLs for the available image size variants.
  */
-export type SingleUploadDetails = z.infer<typeof SingleUploadDetailsSchema>;
+export type MediaImage = z.infer<typeof MediaImageSchema>;
 
 /**
- * Schema validating an individual media item to be uploaded within an upload group.
+ * Schema validating CDN URLs for a processed video's HLS manifest and thumbnail.
  */
-export const UploadObjectSchema = z.object({
-    id: z.uuid(),
-    bucket: z.string(),
-    path: z.string(),
+export const MediaVideoSchema = z.object({
+    manifest: z.url(),
+    thumbnail: z.url(),
 });
 
 /**
- * Describes an individual media item to be uploaded within an upload group.
+ * Contains the CDN URLs for a processed video's HLS manifest and thumbnail.
  */
-export type UploadObject = z.infer<typeof UploadObjectSchema>;
+export type MediaVideo = z.infer<typeof MediaVideoSchema>;
 
 /**
- * Schema validating a group of upload objects that share a common region and credentials.
+ * Schema validating a media resource response and its available derived representations.
  */
-export const UploadGroupSchema = z.object({
-    numObjects: z.int(),
-    region: z.string(),
-    credentials: CredentialsSchema.nullable(),
-    objects: z.array(UploadObjectSchema),
+export const MediaResponseSchema = z.object({
+    size: z.int(),
+    mimeType: z.string(),
+    url: z.url(),
+    image: MediaImageSchema.optional(),
+    video: MediaVideoSchema.optional(),
 });
 
 /**
- * Describes a group of upload objects that share a common region and credentials.
+ * Represents a media resource response and its available derived representations.
  */
-export type UploadGroup = z.infer<typeof UploadGroupSchema>;
-
-/**
- * Schema validating batch upload details containing one or more upload groups.
- */
-export const UploadDetailsSchema = z.object({
-    groups: z.array(UploadGroupSchema),
-});
-
-/**
- * Describes batch upload details containing one or more upload groups.
- */
-export type UploadDetails = z.infer<typeof UploadDetailsSchema>;
+export type MediaResponse = z.infer<typeof MediaResponseSchema>;

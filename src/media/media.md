@@ -12,6 +12,9 @@ These schemas establish a standard contract between the client application and b
 
 | Schema / Class              | Type                       | Description                                                                           |
 | --------------------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| `MediaImageSchema`          | `MediaImage`               | CDN URLs for processed static image size variants.                                    |
+| `MediaVideoSchema`          | `MediaVideo`               | CDN URLs for processed video HLS manifest and thumbnail.                              |
+| `MediaResponseSchema`       | `MediaResponse`            | Media resource metadata, primary URL, and optional derived image or video variants.   |
 | `SingleUploadDetailsSchema` | `SingleUploadDetails`      | Destination bucket, path, region, and credentials for a single media upload target.   |
 | `UploadObjectSchema`        | `UploadObject`             | Individual media item identified by UUID with target bucket and path.                 |
 | `UploadGroupSchema`         | `UploadGroup`              | Batch of upload objects sharing common regional configuration and scoped credentials. |
@@ -127,6 +130,78 @@ export type UploadDetails = z.infer<typeof UploadDetailsSchema>;
 #### Fields
 
 - `groups` (`UploadGroup[]`): Collection of upload groups comprising the batch upload manifest.
+
+---
+
+### `MediaImageSchema` & `MediaImage`
+
+Validates CDN URLs for the available image size variants.
+
+```ts
+export const MediaImageSchema = z.object({
+    extraSmall: z.url(),
+    small: z.url(),
+    medium: z.url(),
+    large: z.url(),
+    extraLarge: z.url(),
+});
+
+export type MediaImage = z.infer<typeof MediaImageSchema>;
+```
+
+#### Fields
+
+- `extraSmall` (`string`): CDN URL for the extra-small image variant.
+- `small` (`string`): CDN URL for the small image variant.
+- `medium` (`string`): CDN URL for the medium image variant.
+- `large` (`string`): CDN URL for the large image variant.
+- `extraLarge` (`string`): CDN URL for the extra-large image variant.
+
+---
+
+### `MediaVideoSchema` & `MediaVideo`
+
+Validates CDN URLs for a processed video's HLS manifest and thumbnail.
+
+```ts
+export const MediaVideoSchema = z.object({
+    manifest: z.url(),
+    thumbnail: z.url(),
+});
+
+export type MediaVideo = z.infer<typeof MediaVideoSchema>;
+```
+
+#### Fields
+
+- `manifest` (`string`): CDN URL for the processed HLS video manifest.
+- `thumbnail` (`string`): CDN URL for the video thumbnail image.
+
+---
+
+### `MediaResponseSchema` & `MediaResponse`
+
+Validates a media resource response and its available derived representations.
+
+```ts
+export const MediaResponseSchema = z.object({
+    size: z.int(),
+    mimeType: z.string(),
+    url: z.url(),
+    image: MediaImageSchema.optional(),
+    video: MediaVideoSchema.optional(),
+});
+
+export type MediaResponse = z.infer<typeof MediaResponseSchema>;
+```
+
+#### Fields
+
+- `size` (`number`): File size in bytes (integer).
+- `mimeType` (`string`): MIME type of the media resource.
+- `url` (`string`): Primary CDN URL for the media resource.
+- `image` (`MediaImage | undefined`): Optional derived image variants present for processed static images.
+- `video` (`MediaVideo | undefined`): Optional derived video resources present for processed videos.
 
 ---
 

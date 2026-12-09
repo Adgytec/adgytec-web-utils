@@ -2,10 +2,10 @@
 
 Exports from `src/forms`.
 
-The form helper facilitates client-side browser form validation: you pass an `HTMLFormElement` and a Zod validation schema, and the helper extracts, parses, and validates the inputs, returning either the typed data object or a flat map of field errors.
+The form helpers facilitate form validation from either an `HTMLFormElement` (`validateAndGetFormValues`) or a `FormData` instance (`validateAndGetFormDataValues`) using a Zod validation schema. They extract, parse, and validate the inputs, returning either the typed data object or a flat map of field errors.
 
 > [!NOTE]
-> **Flat Schema Assumption**: `validateAndGetFormValues` is optimized for flat forms (single-level objects). It assumes the `FormData` inputs and the Zod schema are flat. If you need to validate deep nested structures, use the recursive `flattenFieldNodes` utility directly on a custom `FieldNode[]` error tree.
+> **Flat Schema Assumption**: `validateAndGetFormValues` and `validateAndGetFormDataValues` are optimized for flat forms (single-level objects) because `FormData` entries are converted via `Object.fromEntries(formData)`. They assume the `FormData` inputs and the Zod schema are flat. If you need to validate deep nested structures, use the recursive `flattenFieldNodes` utility directly on a custom `FieldNode[]` error tree.
 
 ---
 
@@ -54,51 +54,88 @@ import z from "zod";
 
 // Define the validation rules using Zod
 const registrationSchema = z.object({
-  username: z.string().min(3),
-  email: z.string().email(),
-  age: z.coerce.number().min(18),
+    username: z.string().min(3),
+    email: z.string().email(),
+    age: z.coerce.number().min(18),
 });
 
 const formEl = document.getElementById("registration-form") as HTMLFormElement;
 
 formEl.addEventListener("submit", (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  // Clear existing errors in the UI
-  document.querySelectorAll(".error-msg").forEach(span => span.textContent = "");
+    // Clear existing errors in the UI
+    document
+        .querySelectorAll(".error-msg")
+        .forEach((span) => (span.textContent = ""));
 
-  // Extract values and validate
-  const result = validateAndGetFormValues(formEl, registrationSchema);
+    // Extract values and validate
+    const result = validateAndGetFormValues(formEl, registrationSchema);
 
-  if (result.success) {
-    // result.data is type-safe: { username: string; email: string; age: number }
-    console.log("Form successfully validated! Data:", result.data);
-    submitDataToServer(result.data);
-  } else {
-    // result.errors is a FlattenedErrors record: Record<string, (FormFieldError | ZodIssue)[]>
-    console.warn("Validation failed:", result.errors);
-    
-    // Display error messages using the dotted keys
-    if (result.errors.username) {
-      document.getElementById("error-username")!.textContent = "Username must be at least 3 characters.";
+    if (result.success) {
+        // result.data is type-safe: { username: string; email: string; age: number }
+        console.log("Form successfully validated! Data:", result.data);
+        submitDataToServer(result.data);
+    } else {
+        // result.errors is a FlattenedErrors record: Record<string, (FormFieldError | ZodIssue)[]>
+        console.warn("Validation failed:", result.errors);
+
+        // Display error messages using the dotted keys
+        if (result.errors.username) {
+            document.getElementById("error-username")!.textContent =
+                "Username must be at least 3 characters.";
+        }
+        if (result.errors.email) {
+            document.getElementById("error-email")!.textContent =
+                "Please enter a valid email address.";
+        }
+        if (result.errors.age) {
+            document.getElementById("error-age")!.textContent =
+                "You must be at least 18 years old.";
+        }
     }
-    if (result.errors.email) {
-      document.getElementById("error-email")!.textContent = "Please enter a valid email address.";
-    }
-    if (result.errors.age) {
-      document.getElementById("error-age")!.textContent = "You must be at least 18 years old.";
-    }
-  }
 });
+```
+
+---
+
+## `validateAndGetFormDataValues(formData, schema)`
+
+Converts a `FormData` instance into a plain object using `Object.fromEntries(formData)`, validates it against a Zod schema, and returns a discriminated union result.
+
+- **`success: true`**: Contains parsed and validated `data` typed as `z.infer<T>`.
+- **`success: false`**: Contains a `FlattenedErrors` object with all errors keyed by their dotted field paths, with `too_small` and `too_big` issues normalized for `string` (`string_too_short`, `string_too_long`) and `date` (`date_too_small`, `date_too_big`) origins.
+
+### Example
+
+```ts
+import { validateAndGetFormDataValues } from "adgytec-web-utils";
+import z from "zod";
+
+const loginSchema = z.object({
+    email: z.email(),
+    password: z.string().min(8),
+});
+
+function handleFormData(formData: FormData) {
+    const result = validateAndGetFormDataValues(formData, loginSchema);
+
+    if (result.success) {
+        return result.data;
+    }
+
+    console.warn("Validation failed:", result.errors);
+    return null;
+}
 ```
 
 ---
 
 ## `validateAndGetFormValues(formElement, schema)`
 
-Extracts the data from an HTML form, validates it against a Zod schema, and returns a discriminated union result.
+Extracts a `FormData` instance from an `HTMLFormElement` (`new FormData(formElement)`) and delegates to `validateAndGetFormDataValues(formData, schema)`, returning the same discriminated union result.
 
-- **`success: true`**: Contains parsed and validated `data` type-cast to `z.infer<T>`.
+- **`success: true`**: Contains parsed and validated `data` typed as `z.infer<T>`.
 - **`success: false`**: Contains a `FlattenedErrors` object with all errors keyed by their dotted field paths.
 
 ---
@@ -117,28 +154,26 @@ When the validation tree has multiple levels of nesting, path segments are joine
 
 ```ts
 const fieldNodes = [
-  {
-    key: "user",
-    children: [
-      {
-        key: "email",
-        errors: [
-          { type: "invalid", details: { cause: "invalid-email" } }
-        ]
-      },
-      {
-        key: "profile",
+    {
+        key: "user",
         children: [
-          {
-            key: "address",
-            errors: [
-              { type: "missing" }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+            {
+                key: "email",
+                errors: [
+                    { type: "invalid", details: { cause: "invalid-email" } },
+                ],
+            },
+            {
+                key: "profile",
+                children: [
+                    {
+                        key: "address",
+                        errors: [{ type: "missing" }],
+                    },
+                ],
+            },
+        ],
+    },
 ];
 ```
 
@@ -162,15 +197,46 @@ const flattened = flattenFieldNodes(fieldNodes);
 
 ## Type Definitions
 
-### `ValidateAndGetFormValues`
+### `ValidateAndGetFormDataValues`
 
-Function signature for the form validation helper.
+Function signature for the `FormData` validation helper.
 
 ```ts
-export type ValidateAndGetFormValues = <T extends z.ZodTypeAny>(
-  formElement: HTMLFormElement,
-  schema: T
+export type ValidateAndGetFormDataValues = <T extends z.ZodType>(
+    formData: FormData,
+    schema: T
 ) => FormValidateResult<z.infer<T>>;
+```
+
+### `ValidateAndGetFormValues`
+
+Function signature for the `HTMLFormElement` validation helper.
+
+```ts
+export type ValidateAndGetFormValues = <T extends z.ZodType>(
+    formElement: HTMLFormElement,
+    schema: T
+) => FormValidateResult<z.infer<T>>;
+```
+
+### `FormValidateResult`
+
+Discriminated union returned by `validateAndGetFormDataValues` and `validateAndGetFormValues`.
+
+```ts
+interface FormValidateSuccessResult<T> {
+    success: true;
+    data: T;
+}
+
+interface FormValidateFailureResult {
+    success: false;
+    errors: FlattenedErrors;
+}
+
+type FormValidateResult<T> =
+    | FormValidateSuccessResult<T>
+    | FormValidateFailureResult;
 ```
 
 ### `FlattenedErrors`
@@ -219,4 +285,3 @@ export type ZodIssue =
     | ZodIssueStringTooLong
     | ZodIssueStringTooShort;
 ```
-

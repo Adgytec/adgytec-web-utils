@@ -18,6 +18,7 @@ Explore the detailed documentation and code references for each subsystem:
 | **Error Schemas** | Zod validation schemas for all server responses and form fields.                 | [errorSchema.md](src/errorSchema/errorSchema.md) |
 | **Errors**        | Structured `ApplicationError` classes and parsing pipelines.                     | [errors.md](src/errors/errors.md)                |
 | **Forms**         | Dotted-key nested form extraction and automatic validation.                      | [forms.md](src/forms/forms.md)                   |
+| **Formatters**    | Formatters for numbers, money, dates and file sizes in the languages of an app.  | [formatters.md](src/formatters/formatters.md)    |
 | **Media**         | Zod schemas and error models for direct cloud media uploads and regional groups. | [media.md](src/media/media.md)                   |
 | **Pagination**    | Models and types for cursor-based pagination.                                    | [pagination.md](src/pagination/pagination.md)    |
 | **API Response**  | Native `fetch` response decoders, validators, and error catchers.                | [response.md](src/response/response.md)          |
